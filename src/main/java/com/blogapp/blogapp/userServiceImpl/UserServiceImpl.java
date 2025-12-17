@@ -2,6 +2,7 @@ package com.blogapp.blogapp.userServiceImpl;
 
 
 import com.blogapp.blogapp.entities.User;
+import com.blogapp.blogapp.exception.ResourceNotFoundException;
 import com.blogapp.blogapp.payload.UserDto;
 import com.blogapp.blogapp.repository.UserRepository;
 import com.blogapp.blogapp.services.UserService;
@@ -16,6 +17,11 @@ public class UserServiceImpl implements UserService {
     private ModelMapper modelMapper;
     private UserRepository userRepository;
 
+    public UserServiceImpl(UserRepository userRepository, ModelMapper modelMapper) {
+        this.userRepository = userRepository;
+        this.modelMapper = modelMapper;
+    }
+
     @Override
     public UserDto createUser(UserDto userDto) {
         User user = modelMapper.map(userDto, User.class);
@@ -28,7 +34,7 @@ public class UserServiceImpl implements UserService {
     public UserDto updateUser(UserDto userDto, int userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found with id: " + userId)
+                        new ResourceNotFoundException("User","id", userId)
                 );
 
         // Update fields
@@ -45,7 +51,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto getUserById(int userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User","id", userId));
         return modelMapper.map(user, UserDto.class);
     }
 
@@ -60,7 +66,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUser(int userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User","id", userId));
         userRepository.delete(user);
 
     }
